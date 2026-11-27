@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>커리어 대화 프레임워크</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="커리어 대화">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="커리어 대화">
+<meta name="theme-color" content="#F1F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1712" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F1F4F1;
+    --surface: #FFFFFF;
+    --ink: #12241B;
+    --muted: #5B6B62;
+    --line: #DCE3DE;
+    --line-strong: #B6C2BA;
+    --soft: #E7ECE8;
+    --c1: #1F6B4B;
+    --c2: #B5332F;
+    --c3: #E1A62A;
+    --c4: #2D5DB0;
+    --c5: #2F8A69;
+    --bad: #B5332F;
+    --good: #1F6B4B;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1712;
+      --surface: #172119;
+      --ink: #EAF1EC;
+      --muted: #93A69B;
+      --line: #27352C;
+      --line-strong: #43574A;
+      --soft: #1E2A22;
+      --bad: #E0726C;
+      --good: #5DC199;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1712;
+    --surface: #172119;
+    --ink: #EAF1EC;
+    --muted: #93A69B;
+    --line: #27352C;
+    --line-strong: #43574A;
+    --soft: #1E2A22;
+    --bad: #E0726C;
+    --good: #5DC199;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg); -webkit-text-size-adjust: 100%; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .s1 { --accent: var(--c1); --on: #FFFFFF; }
+  .s2 { --accent: var(--c2); --on: #FFFFFF; }
+  .s3 { --accent: var(--c3); --on: #2A1E00; }
+  .s4 { --accent: var(--c4); --on: #FFFFFF; }
+  .s5 { --accent: var(--c5); --on: #FFFFFF; }
+
+  /* Header */
+  .top-wrap {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px 12px;
+  }
+  .inner { max-width: 560px; margin: 0 auto; }
+
+  .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); margin-bottom: 12px; }
+  .mbtn { border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font-size: 14px; font-weight: 500; color: var(--muted); min-height: 40px; }
+  .mbtn[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+  .ttl { font-size: 16px; font-weight: 700; line-height: 1.3; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .prog { text-align: right; white-space: nowrap; }
+  .prog b { font-size: 20px; font-weight: 700; }
+  .prog span { font-size: 13px; color: var(--muted); }
+  .prog small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 4px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-height: 68px;
+  }
+  .tnum { font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .tlabel { font-size: 11px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+  .tbar { display: block; width: 76%; height: 4px; border-radius: 4px; background: var(--line); margin-top: auto; overflow: hidden; }
+  .tbar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on); }
+  .tab[aria-selected="true"] .tbar { background: rgba(255,255,255,.32); }
+  .s3.tab[aria-selected="true"] .tbar { background: rgba(0,0,0,.16); }
+  .tab[aria-selected="true"] .tbar i { background: var(--on); }
+
+  /* Panel */
+  main { padding: 16px 16px 120px; }
+  .panel { max-width: 560px; margin: 0 auto; }
+  .panel.enter { animation: slidein .22s ease-out; }
+  @keyframes slidein { from { opacity: 0; transform: translateX(var(--dir, 0px)); } to { opacity: 1; transform: none; } }
+
+  .hero {
+    background: var(--accent);
+    color: var(--on);
+    border-radius: 16px;
+    padding: 20px 18px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .hnum { font-size: 56px; font-weight: 700; line-height: 1; min-width: 40px; }
+  .hero h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .hero .en { margin: 4px 0 0; font-size: 13px; font-weight: 500; opacity: .85; }
+  .hero .lead { margin: 12px 0 0; font-size: 14.5px; line-height: 1.6; }
+
+  .qlist { list-style: none; margin: 4px 0 0; padding: 0; }
+  .q {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-top: 10px;
+  }
+  .qmain {
+    display: flex; gap: 14px; align-items: flex-start;
+    width: 100%; text-align: left;
+    background: none; border: 0;
+    padding: 16px 16px 10px;
+    border-radius: 14px;
+  }
+  .chk {
+    flex: none; width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    display: grid; place-items: center;
+    margin-top: 1px;
+    color: var(--on);
+    transition: background .15s, border-color .15s;
+  }
+  .chk svg { width: 16px; height: 16px; opacity: 0; transition: opacity .15s; }
+  .qtext { font-size: 17px; font-weight: 500; line-height: 1.6; }
+  .q.done .chk { background: var(--accent); border-color: var(--accent); }
+  .q.done .chk svg { opacity: 1; }
+  .q.done .qtext { color: var(--muted); }
+
+  .qnote { padding: 0 16px 14px 58px; }
+  .notebtn {
+    background: transparent; border: 1px solid var(--line-strong); border-radius: 999px;
+    font-size: 13px; color: var(--muted);
+    padding: 5px 12px; min-height: 32px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .notebtn.has::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  textarea {
+    display: block; width: 100%; margin-top: 10px;
+    font: inherit; font-size: 16px; line-height: 1.55;
+    color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; resize: none; min-height: 84px;
+  }
+  textarea[hidden] { display: none; }
+
+  .reset {
+    display: block; margin: 28px auto 0;
+    background: none; border: 0; color: var(--muted);
+    font-size: 13px; text-decoration: underline; text-underline-offset: 3px;
+    padding: 10px;
+  }
+
+  /* Feedback guide */
+  .sech { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; margin: 24px 2px 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-top: 10px;
+  }
+  .card h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card h3 .tag { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .card .num {
+    display: inline-grid; place-items: center; flex: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: var(--on);
+    font-size: 13px; font-weight: 700; transform: translateY(-1px);
+  }
+  .card p { margin: 8px 0 0; font-size: 15px; line-height: 1.65; }
+  .card .when { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .card .when b { color: var(--ink); font-weight: 500; }
+
+  .ex { margin-top: 12px; border-radius: 10px; padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--line-strong); }
+  .ex + .ex { margin-top: 8px; }
+  .ex .lbl { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .ex .say { font-size: 15px; line-height: 1.6; }
+  .ex.bad { border-left-color: var(--bad); }
+  .ex.bad .lbl { color: var(--bad); }
+  .ex.bad .say { color: var(--muted); }
+  .ex.good { border-left-color: var(--good); }
+  .ex.good .lbl { color: var(--good); }
+
+  .tip {
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    background: var(--soft); font-size: 13.5px; line-height: 1.6;
+  }
+  .tip b { font-weight: 700; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; margin: 16px -16px 0; padding: 0 16px 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line-strong); background: var(--surface);
+    border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 500; min-height: 38px;
+  }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; }
+  .step { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .step:first-child { border-top: 0; padding-top: 4px; }
+  .step .k {
+    flex: none; width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent); color: var(--on);
+    display: grid; place-items: center; font-size: 17px; font-weight: 700;
+  }
+  .step .k.alt { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  .step .b { flex: 1; min-width: 0; }
+  .step .t { font-size: 15.5px; font-weight: 700; line-height: 1.4; }
+  .step .t small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+  .step .d { font-size: 14px; color: var(--muted); line-height: 1.55; margin-top: 2px; }
+  .step .say { margin-top: 6px; font-size: 15px; line-height: 1.6; }
+  .say::before { content: "“"; } .say::after { content: "”"; }
+  .say.plain::before, .say.plain::after { content: none; }
+
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .card > .vs:first-child { margin-top: 0; }
+  .vs > div { border-radius: 10px; padding: 10px 12px; background: var(--bg); }
+  .vs .lbl { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .vs .bad .lbl { color: var(--bad); }
+  .vs .good .lbl { color: var(--good); }
+  .vs p { margin: 0; font-size: 14px; line-height: 1.55; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .flow span { background: var(--soft); border-radius: 8px; padding: 5px 10px; font-size: 13.5px; font-weight: 500; }
+  .flow i { font-style: normal; color: var(--muted); font-size: 13px; }
+
+  .cmp { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; line-height: 1.5; }
+  .cmp th, .cmp td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--line); }
+  .cmp thead th { border-top: 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .cmp tbody th { font-weight: 500; color: var(--muted); width: 22%; }
+  .cmp td.fb { font-weight: 500; }
+
+  .rf { display: flex; gap: 12px; align-items: flex-start; }
+  .rf .x {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--accent); color: var(--on); display: grid; place-items: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .rf h3 { margin-top: 4px; }
+  .rf p { margin-top: 4px; }
+  .rf .alt { margin-top: 8px; font-size: 14px; color: var(--good); font-weight: 500; line-height: 1.55; }
+
+  .fld { margin-top: 14px; }
+  .fld label { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 700; }
+  .fld label .k { color: var(--accent); font-size: 16px; }
+  .fld label small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  .fld textarea { margin-top: 6px; min-height: 64px; }
+
+  .sum { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .sum > div { background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+  .sum h4 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+  .sum h4 small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .sum ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
+
+  .closing { margin: 24px 4px 0; text-align: center; font-size: 14px; line-height: 1.7; color: var(--muted); }
+
+  /* Bottom nav */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .nav .inner { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+  .nbtn {
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 12px; padding: 8px 14px; min-height: 52px; text-align: left;
+    border: 1px solid var(--line-strong); background: transparent;
+  }
+  .nbtn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); justify-content: flex-end; text-align: right; }
+  .nbtn:disabled { opacity: .35; cursor: default; }
+  .nbtn svg { width: 18px; height: 18px; flex: none; }
+  .nbtn small { display: block; font-size: 11.5px; opacity: .75; line-height: 1.3; }
+  .nbtn b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+
+  /* Backup */
+  .backup { max-width: 560px; margin: 8px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+  .backup summary { list-style: none; cursor: pointer; padding: 14px 16px; font-size: 14px; font-weight: 500; color: var(--muted); display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+  .backup summary::-webkit-details-marker { display: none; }
+  .backup summary::after { content: "+"; font-size: 18px; font-weight: 700; }
+  .backup[open] summary::after { content: "−"; }
+  .backup .bk { padding: 0 16px 16px; }
+  .backup p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .backup .brow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .backup .bb { border: 1px solid var(--line-strong); background: transparent; border-radius: 10px; min-height: 44px; font-size: 14px; font-weight: 500; padding: 8px; }
+  .backup .bb.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .backup textarea { min-height: 72px; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .backup .msg { margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--good); min-height: 1em; }
+  .backup .msg.err { color: var(--bad); }
+
+  @media (max-width: 359px) {
+    .vs, .sum { grid-template-columns: 1fr; }
+    .tlabel { font-size: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel.enter { animation: none; }
+    .chk, .chk svg { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-wrap">
+  <div class="inner">
+    <div class="mode" role="tablist" aria-label="화면 선택">
+      <button class="mbtn" id="m-career" type="button" role="tab">커리어 대화</button>
+      <button class="mbtn" id="m-fb" type="button" role="tab">피드백 가이드</button>
+    </div>
+    <div class="top">
+      <div>
+        <div class="ttl" id="ttl">커리어 대화 프레임워크</div>
+        <div class="sub" id="sub">Career Conversation Journey</div>
+      </div>
+      <div class="prog"><b id="done">0</b><span> / <span id="total">0</span></span><small id="progl">논의 완료</small></div>
+    </div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="단계"></div>
+  </div>
+</div>
+
+<main>
+  <div id="panel" class="panel" role="tabpanel"></div>
+  <details class="backup" id="backup">
+    <summary>다른 기기로 옮기기 · 백업</summary>
+    <div class="bk">
+      <p>체크, 메모, FEED 스크립트는 이 기기에만 저장됩니다. 백업 코드를 복사해서 다른 기기나 새로 설치한 앱의 이 칸에 붙여넣으면 그대로 옮겨집니다.</p>
+      <textarea id="bk-text" aria-label="백업 코드" placeholder="복원하려면 여기에 백업 코드를 붙여넣으세요" spellcheck="false"></textarea>
+      <div class="brow">
+        <button class="bb primary" id="bk-copy" type="button">백업 코드 복사</button>
+        <button class="bb" id="bk-restore" type="button">붙여넣은 코드로 복원</button>
+      </div>
+      <div class="msg" id="bk-msg" role="status"></div>
+    </div>
+  </details>
+</main>
+
+<nav class="nav" aria-label="단계 이동">
+  <div class="inner">
+    <button class="nbtn" id="prev" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      <span><small>이전</small><b id="prevl"></b></span>
+    </button>
+    <button class="nbtn primary" id="next" type="button">
+      <span><small id="nexts">다음</small><b id="nextl"></b></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+  /* ---------------- Career conversation data ---------------- */
+  var STAGES = [
+    { n: 1, ko: '현재 상태', tab: '현재 상태', en: 'My Current State',
+      lead: '지금 나의 피플 커리어가 어디에 있는지 돌아봅니다.',
+      qs: [
+        '현재 역할에서 가장 즐기는 것은 무엇인가요?',
+        '업무의 어떤 부분에서 가장 큰 에너지나 만족감을 얻나요?',
+        '현재 역할에서 발휘하고 있는 본인의 핵심 강점은 무엇인가요?',
+        '현재 경험하고 있는 도전 과제나 좌절감은 무엇인가요?',
+        '현재 역할에서 본인이 만들고 있는 임팩트에 대해 어떻게 느끼나요?'
+      ] },
+    { n: 2, ko: '열망과 미래 비전', tab: '미래 비전', en: 'My Aspirations & Future Vision',
+      lead: '어디로 나아가고 싶고, 무엇이 나를 설레게 하는지 탐색합니다.',
+      qs: [
+        '3~5년 후 이상적인 역할은 어떤 모습인가요?',
+        '성장하고 싶은 특정 전문 영역이나 분야가 있나요?',
+        '현 부서 외 역할(타 부서, 지역, 글로벌)도 탐색해보고 싶나요?',
+        '커리어가 어떻게 발전하기를 바라나요? (개별 기여자, 전문가, 피플 리더 등)',
+        '개발하고 싶은 현 부서 외 스킬이나 경험이 있나요?'
+      ] },
+    { n: 3, ko: '목적과 가치관의 일치', tab: '가치 정렬', en: 'My Purpose & Values Alignment',
+      lead: '지금의 일이 나에게 정말 중요한 것과 맞닿아 있는지 확인합니다.',
+      qs: [
+        '현재 업무(직군)에 계속 머무르게 하는 동기는 무엇인가요?',
+        '현재 역할이 본인의 개인적 가치관 및 목적과 얼마나 일치하나요?',
+        '지금 역할의 커리어에서 본인에게 ‘성공’이란 무엇을 의미하나요?',
+        '지금의 직군이나 조직에 어떤 레거시나 임팩트를 남기고 싶나요?'
+      ] },
+    { n: 4, ko: '개발 니즈', tab: '개발 니즈', en: 'My Development Needs',
+      lead: '성장하기 위해 필요한 지원과 경험이 무엇인지 찾습니다.',
+      qs: [
+        '다음 단계로 성장하기 위해 어떤 스킬이나 경험을 개발해야 할까요?',
+        '향후 12~18개월 동안의 구체적인 학습 목표는 무엇인가요?',
+        '성장에 도움이 될 만한 것들은 무엇인가요? (예: 멘토링, 프로젝트, 타 부서 협업 등)',
+        '리더나 OpCo가 귀하의 커리어 개발을 어떻게 지원할 수 있을까요?',
+        '올해 할 수 있는 70:20:10 개발계획은 어떻게 구체화할 수 있을까요?'
+      ] },
+    { n: 5, ko: '실행 계획', tab: '실행 계획', en: 'My Action Plan',
+      lead: '돌아본 내용을 실행 가능한 다음 단계로 바꿉니다.',
+      qs: [
+        '커리어 여정을 앞으로 나아가게 하기 위한 즉각적인 다음 단계는 무엇인가요?',
+        '어떤 대화를 나누거나 누구와 연결되고 싶나요?',
+        '리더나 동료로부터 구체적으로 어떤 지원이 필요한가요?',
+        '커리어 여정 진행 상황을 얼마나 자주 검토하고 싶나요?'
+      ] }
+  ];
+
+  /* ---------------- Feedback guide data ---------------- */
+  var FB = [
+    { n: 1, ko: '피드백의 6가지 원칙', tab: '원칙', en: 'Principle · 무엇을 지켜야 하는가',
+      lead: '피드백은 비난이나 평가가 아니라 개인의 성장과 변화를 이끌기 위한 것입니다. 그래서 불편하더라도 미루지 않습니다.' },
+    { n: 2, ko: '이것만은 하지 않는다', tab: '레드플래그', en: 'Red Flag · 반드시 피해야 할 6가지',
+      lead: '면담 전에 한 번 훑어보세요. 하나라도 해당되면 대화를 미루거나 방식을 바꾸는 편이 낫습니다.' },
+    { n: 3, ko: '상황별 전달 기법', tab: '전달 기법', en: 'Technique · 마음을 열고 행동을 바꾸는 전달법',
+      lead: '상황에 맞는 기법 하나를 골라 쓰세요. 아래에서 기법을 바꿔 볼 수 있습니다.' },
+    { n: 4, ko: '코칭형 대화', tab: '코칭 대화', en: 'Coaching · 답을 주지 않고 답을 찾게 하는 대화',
+      lead: '답을 주는 대신, 팀원이 스스로 인식하고 분석하고 계획하도록 질문합니다.' },
+    { n: 5, ko: '면담 준비와 점검', tab: '면담 준비', en: 'Prep & Self-check',
+      lead: '면담 전에 FEED 스크립트를 적어 두고, 면담 후에는 셀프 체크로 돌아봅니다.' }
+  ];
+
+  var PRINCIPLES = [
+    { ko: '목적', en: 'Objective', d: '성장과 변화를 이끌기 위한 것입니다. 비난이나 평가를 위한 것이 아닙니다.' },
+    { ko: '구체성', en: 'Specificity', d: '어떤 상황에서 어떤 행동이 결과에 영향을 줬는지 명확히 짚습니다. 상황 + 행동 + 영향(SBI).',
+      bad: ['지난달에 100% 마감을 하지 못해서 기분이 별로였어요.', '내가 봤을 때, 넌 최선을 다하지 않은 것 같아.'],
+      good: ['12월 마감이 내년 조직의 사기에 영향을 줄 수 있는 상황에서, 아울렛 10곳 방문 대신 7곳만 방문했거나 Early Out 등의 사유로 100% 달성을 못하게 되었을 때, 이런 부분이 조직에 어떻게 영향을 끼칠지 어떻게 생각해요?'] },
+    { ko: '적시성', en: 'Timeliness', d: '사건 직후, 늦어도 한 달 이내에 전합니다. 연말에 몰아서 하지 않습니다.' },
+    { ko: '미래행동', en: 'Action-oriented', d: '비난이 아니라 앞으로의 행동 개선에 초점을 둡니다.',
+      bad: ['저번에도 얘기했는데 또 이런 실수를 했네. 도대체 정신은 어디에 두고!'],
+      good: ['OO님, 같은 실수가 반복되는 이유가 무엇일까요? 앞으로 어떻게 개선할 수 있을까요?'] },
+    { ko: '행동 중심', en: 'Behavior-focused', d: '성격이 아닌, 관찰 가능한 행동을 말합니다.',
+      bad: ['당신은 너무 게으른 성격을 타고났어요.'],
+      good: ['이번 주 팀 미팅에 사전 얘기 없이 세 번 늦었어요.', '이번 주에 당일 재택이나 급 휴가를 신청한 일이 세 번 있었어요.'] },
+    { ko: '양방향 소통', en: 'Two-way', d: '전달한 뒤에는 반드시 상대의 생각을 묻고 끝까지 듣습니다.',
+      badPlain: '대화의 60% 이상을 내가 말하고 끝낸다.',
+      good: ['본인 생각은 어떤가요?', '어떤 점이 어려웠나요?'],
+      tip: '<b>Why보다 What / How로 물어보세요.</b> Why를 쓰다 보면 자기도 모르게 추궁형 연속 질문이나 훈계로 이어질 수 있습니다.' }
+  ];
+
+  var REDFLAGS = [
+    { t: '공개적인 장소', d: '자존감을 깎아내리는 행위입니다.', alt: '교정 피드백은 반드시 1:1로.' },
+    { t: '감정적인 태도', d: '화가 난 상태의 피드백은 감정 배설일 뿐입니다.', alt: '차분해진 뒤에 전달합니다.' },
+    { t: '과거 들추기', d: '“전에도 그러더니 또” 식의 일반화는 지금의 개선 의지를 꺾습니다.', alt: '이번 일, 이번 행동에 집중합니다.' },
+    { t: '억지로 칭찬하기', d: '억지 칭찬은 상대도 반드시 알아차립니다.', alt: '진정성 있는 인정을 전합니다.' },
+    { t: '일방적 대화', d: '내 얘기만 할 거라면 이메일이 낫습니다.', alt: '질문하고 경청합니다.' },
+    { t: '기대사항 없는 피드백', d: '무엇을 기대하는지 합의가 없다면, 목표 없이 등산하는 것과 같습니다.', alt: '바라는 모습과 다음 행동을 함께 정합니다.' }
+  ];
+
+  var TECH = [
+    { id: 'sand', chip: '샌드위치', ko: '샌드위치 기법', en: 'Sandwich', sum: '긍정 – 교정 – 긍정으로 거부감을 줄입니다.',
+      when: '관계가 아직 두텁지 않을 때',
+      steps: [
+        { k: '+', t: '긍정', s: '마음의 문 열기', d: '상대의 강점이나 잘한 점을 먼저 언급합니다.' },
+        { k: '!', t: '교정', s: '본론', d: '개선이 필요한 핵심 피드백을 전달합니다.', alt: true },
+        { k: '+', t: '긍정', s: '동기 부여', d: '향후 기대감과 격려로 마무리합니다.' }
+      ],
+      tip: '<b>주의할 점</b><br>칭찬이 형식적이면 Red Flag ‘억지로 칭찬하기’가 됩니다. 칭찬에 묻혀 핵심 메시지가 흐려지지 않도록, 교정 메시지는 분명하게 말합니다.' },
+    { id: 'imsg', chip: 'I-Message', ko: '나 전달법', en: 'I-Message', sum: '‘너’가 아니라 ‘나’를 주어로, 비난 대신 나의 관점과 영향을 전합니다.',
+      when: '감정이 실리기 쉬운 상황',
+      vs: { bad: '당신은 왜 마감 기한을 지키지 않는 거죠?', badNote: '공격적 · 상대의 방어를 부릅니다',
+            good: '마감이 늦어지면 전체 일정을 다시 조정해야 해서, 저는 큰 부담을 느낍니다.', goodNote: '비난 없이 상황과 영향을 전합니다' },
+      flow: ['상황 · 행동', '나에게 준 영향', '나의 감정', '바라는 점'],
+      practice: ['회의 때마다 왜 이렇게 준비가 안 돼 있어요?', '보고를 왜 꼭 마지막 순간에 해요?'] },
+    { id: 'feed', chip: 'FEED', ko: 'FEED 모델', en: 'Fact · Effect · Expectation · Determination', sum: '사실 – 영향 – 기대 – 확인의 4단계 대화입니다. 예시: 회의 지각',
+      when: '구조적인 교정 피드백',
+      steps: [
+        { k: 'F', t: '사실', s: 'Fact', d: '관찰된 객관적인 사실만 말합니다.', say: '이번 주 팀 미팅에 사전 공유 없이 세 번 늦었어요.' },
+        { k: 'E', t: '영향', s: 'Effect', d: '그 행동이 조직과 동료에 준 영향을 설명합니다.', say: '회의 시작이 늦어져 다른 팀원들이 기다려야 했어요.' },
+        { k: 'E', t: '기대', s: 'Expectation', d: '앞으로 바라는 구체적인 모습을 제안합니다.', say: '늦을 것 같으면 10분 전에 미리 알려 주면 좋겠어요.' },
+        { k: 'D', t: '확인', s: 'Determination', d: '상대의 동의와 실행 의지를 확인합니다.', say: '이렇게 해 볼 수 있을까요? 어려운 점이 있나요?' }
+      ] },
+    { id: 'door', chip: '질문 솔루션', ko: 'Sliding Doors', en: '질문 솔루션 기법', sum: '피드백을 준 뒤, 상대가 스스로 해결책을 찾도록 이끄는 유도 질문입니다. 스스로 찾은 답일수록 실행으로 이어집니다.',
+      when: '피드백 후 실행 계획을 세울 때',
+      steps: [
+        { k: '1', t: '행동 찾기', say: '이 문제를 해결하기 위해 가장 먼저 바꿀 수 있는 행동은 무엇일까요?' },
+        { k: '2', t: '지원 묻기', say: '제가 어떤 부분을 도와드리면 이 작업이 더 수월해질까요?' },
+        { k: '3', t: '결과 그려 보기', say: '만약 이 방식을 계속 유지한다면 다음 달 결과는 어떻게 달라질까요?' }
+      ],
+      tip: '<b>말하기 ↓ 질문하기 ↑</b> 일방적인 지시가 아니라 질문을 통해 스스로 답을 찾는 과정입니다.' }
+  ];
+
+  var COACH = [
+    { id: 'four', chip: '코칭 4단계', ko: '코칭형 피드백 대화 4단계', sum: '답을 주는 대신, 직원이 스스로 인식하고 · 분석하고 · 계획하도록 질문합니다.',
+      steps: [
+        { k: '1', t: '긍정적 부분 확인', s: '자기 인식', say: '이번에 가장 잘했다고 생각하는 부분은 무엇인가요?' },
+        { k: '2', t: '원인 탐색', s: '원인 분석 · 대안 사고', say: '어떤 요인이 가장 크게 영향을 줬을까요? 다시 같은 상황이라면요?' },
+        { k: '3', t: '개선 방안 도출', s: '실행 계획', say: '다음에는 어떤 행동을 가장 먼저 실행하고 싶으신가요?' },
+        { k: '4', t: '마무리 & 격려', s: '지원 확인', say: '어떤 지원이 있으면 더 잘할 수 있을까요?' }
+      ] },
+    { id: 'grow', chip: 'GROW 모델', ko: 'GROW 모델', sum: '목표에서 실행 의지까지, 네 단계로 대화를 이끕니다.',
+      steps: [
+        { k: 'G', t: '목표 설정', s: 'Goal', d: '목표와 그 의미를 스스로 말하게 합니다.', say: '이번 마감에서 달성하고자 했던 핵심 목표는 무엇인가요?' },
+        { k: 'R', t: '현재 상황', s: 'Reality', d: '결과와 그 안에서 나의 역할을 돌아봅니다.', say: '실제 결과는 어땠고, 어떤 요인이 영향을 줬나요?' },
+        { k: 'O', t: '대안 탐색', s: 'Options', d: '가능한 대안을 넓게 꺼내 봅니다.', say: '다시 같은 상황이 온다면 어떤 방법으로 대응할 수 있을까요?' },
+        { k: 'W', t: '실행 의지', s: 'Will', d: '첫 행동과 필요한 지원을 확정합니다.', say: '다음 마감에서는 어떤 행동을 가장 먼저 실행하실 건가요?' }
+      ] },
+    { id: 'case', chip: '적용 예시', ko: '예시: 92% 마감 면담', sum: '11월 마감 목표 100% 대비 92% 달성. 강점은 데이터 정확성과 주요 거래처 관리, 원인은 프로모션 확정 지연과 일부 거래처 주문 감소.',
+      checks: [
+        '말하는 시간보다 질문하는 시간이 길었나?',
+        '원인과 해결책을 직원이 스스로 말했나?',
+        '마무리에 실행 계획과 지원이 합의됐나?'
+      ] }
+  ];
+
+  var CHECKS = [
+    { g: '원칙', t: '구체적인 상황과 관찰 가능한 행동으로 말했다' },
+    { g: '원칙', t: '비난이 아닌 미래의 개선에 초점을 두었다' },
+    { g: '기법', t: 'I-Message · FEED · 질문 기법 중 하나 이상을 썼다' },
+    { g: '소통', t: '내가 말한 비율이 60%를 넘지 않았다' },
+    { g: 'Red Flag', t: '감정적 태도 · 과거 들추기 · 억지 칭찬이 없었다' },
+    { g: '마무리', t: '기대사항과 다음 행동에 서로 합의했다' }
+  ];
+
+  var FEEDF = [
+    { k: 'F', t: '사실', h: '관찰된 객관적인 사실만', ph: '예) 이번 주 팀 미팅에 사전 공유 없이 세 번 늦었어요.' },
+    { k: 'E', t: '영향', h: '조직과 동료에 준 영향', ph: '예) 회의 시작이 늦어져 다른 팀원들이 기다려야 했어요.' },
+    { k: 'E', t: '기대', h: '앞으로 바라는 구체적인 모습', ph: '예) 늦을 것 같으면 10분 전에 미리 알려 주면 좋겠어요.' },
+    { k: 'D', t: '확인', h: '동의와 실행 의지 확인', ph: '예) 이렇게 해 볼 수 있을까요? 어려운 점이 있나요?' }
+  ];
+
+  /* ---------------- State ---------------- */
+  var KEY = 'ccj-dashboard-v1';
+  var FKEY = 'ccj-feedback-v1';
+  var state = { stage: 0, done: {}, notes: {} };
+  var fstate = { mode: 'career', stage: 0, tech: 'feed', coach: 'four', checks: {}, script: {} };
+  var openNotes = {};
+  var resetArmed = false, resetTimer = null;
+
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && typeof s === 'object') {
+        if (Number.isInteger(s.stage) && s.stage >= 0 && s.stage < STAGES.length) state.stage = s.stage;
+        if (s.done && typeof s.done === 'object') state.done = s.done;
+        if (s.notes && typeof s.notes === 'object') state.notes = s.notes;
+      }
+    }
+  } catch (e) {}
+  try {
+    var fraw = localStorage.getItem(FKEY);
+    if (fraw) {
+      var f = JSON.parse(fraw);
+      if (f && typeof f === 'object') {
+        if (f.mode === 'career' || f.mode === 'fb') fstate.mode = f.mode;
+        if (Number.isInteger(f.stage) && f.stage >= 0 && f.stage < FB.length) fstate.stage = f.stage;
+        if (TECH.some(function (t) { return t.id === f.tech; })) fstate.tech = f.tech;
+        if (COACH.some(function (t) { return t.id === f.coach; })) fstate.coach = f.coach;
+        if (f.checks && typeof f.checks === 'object') fstate.checks = f.checks;
+        if (f.script && typeof f.script === 'object') fstate.script = f.script;
+      }
+    }
+  } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function fsave() { try { localStorage.setItem(FKEY, JSON.stringify(fstate)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function isFb() { return fstate.mode === 'fb'; }
+  function deck() { return isFb() ? FB : STAGES; }
+  function cur() { return isFb() ? fstate.stage : state.stage; }
+
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function stageCount(i) {
+    var s = STAGES[i], d = 0;
+    for (var q = 0; q < s.qs.length; q++) if (state.done[s.n + '-' + q]) d++;
+    return { d: d, t: s.qs.length };
+  }
+  function checkCount() {
+    var d = 0;
+    for (var i = 0; i < CHECKS.length; i++) if (fstate.checks[i]) d++;
+    return d;
+  }
+
+  function renderHeader() {
+    $('m-career').setAttribute('aria-selected', String(!isFb()));
+    $('m-fb').setAttribute('aria-selected', String(isFb()));
+    if (isFb()) {
+      $('ttl').textContent = '불편한 피드백 가이드';
+      $('sub').textContent = '1:1 면담 · 코칭 참고';
+      $('done').textContent = checkCount();
+      $('total').textContent = CHECKS.length;
+      $('progl').textContent = '셀프 체크';
+    } else {
+      $('ttl').textContent = '커리어 대화 프레임워크';
+      $('sub').textContent = 'Career Conversation Journey';
+      var d = 0, t = 0;
+      for (var i = 0; i < STAGES.length; i++) { var c = stageCount(i); d += c.d; t += c.t; }
+      $('done').textContent = d;
+      $('total').textContent = t;
+      $('progl').textContent = '논의 완료';
+    }
+  }
+
+  function renderTabs() {
+    var tabs = $('tabs');
+    tabs.innerHTML = '';
+    tabs.setAttribute('aria-label', isFb() ? '가이드 주제' : '대화 단계');
+    deck().forEach(function (s, i) {
+      var b = el('button', 'tab s' + s.n);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(i === cur()));
+      b.setAttribute('aria-label', (isFb() ? '' : s.n + '단계 ') + s.ko);
+      var frac;
+      if (isFb()) frac = i === 4 ? checkCount() / CHECKS.length : 0;
+      else { var c = stageCount(i); frac = c.t ? c.d / c.t : 0; }
+      var bar = el('span', 'tbar');
+      var fill = document.createElement('i');
+      fill.style.width = (frac * 100) + '%';
+      bar.appendChild(fill);
+      b.appendChild(el('span', 'tnum', String(s.n)));
+      b.appendChild(el('span', 'tlabel', s.tab));
+      b.appendChild(bar);
+      b.addEventListener('click', function () { go(i); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function autosize(ta, min) {
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(min || 84, ta.scrollHeight + 2) + 'px';
+  }
+
+  function hero(p, s) {
+    var h = el('section', 'hero');
+    h.appendChild(el('div', 'hnum', String(s.n)));
+    var ht = el('div', 'htext');
+    ht.appendChild(el('h2', null, s.ko));
+    ht.appendChild(el('p', 'en', s.en));
+    ht.appendChild(el('p', 'lead', s.lead));
+    h.appendChild(ht);
+    p.appendChild(h);
+  }
+
+  function resetBtn(label, onReset) {
+    var rs = el('button', 'reset', label);
+    rs.type = 'button';
+    rs.addEventListener('click', function () {
+      if (!resetArmed) {
+        resetArmed = true;
+        rs.textContent = '한 번 더 누르면 모두 지워집니다';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () { resetArmed = false; rs.textContent = label; }, 3500);
+        return;
+      }
+      resetArmed = false;
+      onReset();
+    });
+    return rs;
+  }
+
+  /* ---------- Career panel ---------- */
+  function renderCareer(p) {
+    var s = STAGES[state.stage];
+    hero(p, s);
+    var list = el('ul', 'qlist');
+    s.qs.forEach(function (text, qi) {
+      var id = s.n + '-' + qi;
+      var li = el('li', 'q');
+      if (state.done[id]) li.classList.add('done');
+
+      var main = el('button', 'qmain');
+      main.type = 'button';
+      main.setAttribute('aria-pressed', String(!!state.done[id]));
+      var chk = el('span', 'chk');
+      chk.innerHTML = CHECK;
+      main.appendChild(chk);
+      main.appendChild(el('span', 'qtext', text));
+      main.addEventListener('click', function () {
+        if (state.done[id]) delete state.done[id]; else state.done[id] = true;
+        li.classList.toggle('done', !!state.done[id]);
+        main.setAttribute('aria-pressed', String(!!state.done[id]));
+        save(); renderTabs(); renderHeader();
+      });
+      li.appendChild(main);
+
+      var wrap = el('div', 'qnote');
+      var nb = el('button', 'notebtn');
+      nb.type = 'button';
+      var ta = document.createElement('textarea');
+      ta.setAttribute('aria-label', '메모');
+      ta.placeholder = '답변이나 다음에 할 일을 적어두세요';
+      ta.value = state.notes[id] || '';
+      ta.hidden = !openNotes[id];
+
+      function label() {
+        var has = !!state.notes[id];
+        nb.classList.toggle('has', has);
+        nb.textContent = openNotes[id] ? '메모 접기' : (has ? '메모 보기' : '메모 추가');
+      }
+      label();
+      nb.addEventListener('click', function () {
+        openNotes[id] = !openNotes[id];
+        ta.hidden = !openNotes[id];
+        label();
+        if (openNotes[id]) { autosize(ta); ta.focus(); }
+      });
+      ta.addEventListener('input', function () {
+        var v = ta.value;
+        if (v.trim()) state.notes[id] = v; else delete state.notes[id];
+        save(); label(); autosize(ta);
+      });
+      wrap.appendChild(nb);
+      wrap.appendChild(ta);
+      li.appendChild(wrap);
+      list.appendChild(li);
+      if (openNotes[id]) setTimeout(function () { autosize(ta); }, 0);
+    });
+    p.appendChild(list);
+
+    p.appendChild(resetBtn('체크와 메모 모두 지우기', function () {
+      state.done = {}; state.notes = {}; openNotes = {};
+      save(); render();
+    }));
+  }
+
+  /* ---------- Feedback panels ---------- */
+  function exBox(kind, lbl, text, plain) {
+    var b = el('div', 'ex ' + kind);
+    b.appendChild(el('div', 'lbl', lbl));
+    b.appendChild(el('div', 'say' + (plain ? ' plain' : ''), text));
+    return b;
+  }
+  function tipBox(html) { var t = el('div', 'tip'); t.innerHTML = html; return t; }
+
+  function stepList(steps) {
+    var ul = el('ul', 'steps');
+    steps.forEach(function (st) {
+      var li = el('li', 'step');
+      li.appendChild(el('div', 'k' + (st.alt ? ' alt' : ''), st.k));
+      var b = el('div', 'b');
+      var t = el('div', 't', st.t);
+      if (st.s) t.appendChild(el('small', null, st.s));
+      b.appendChild(t);
+      if (st.d) b.appendChild(el('div', 'd', st.d));
+      if (st.say) b.appendChild(el('div', 'say', st.say));
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  function chipRow(items, key) {
+    var row = el('div', 'chips');
+    row.setAttribute('role', 'group');
+    items.forEach(function (it) {
+      var c = el('button', 'chip', it.chip);
+      c.type = 'button';
+      c.setAttribute('aria-pressed', String(fstate[key] === it.id));
+      c.addEventListener('click', function () {
+        if (fstate[key] === it.id) return;
+        fstate[key] = it.id; fsave(); renderPanel(0);
+      });
+      row.appendChild(c);
+    });
+    return row;
+  }
+
+  function fbPrinciples(p) {
+    var cmp = el('div', 'card');
+    var h = el('h3', null, '코멘트 vs 피드백');
+    cmp.appendChild(h);
+    var tbl = document.createElement('table');
+    tbl.className = 'cmp';
+    tbl.innerHTML =
+      '<thead><tr><th></th><th>코멘트</th><th>피드백</th></tr></thead><tbody>' +
+      '<tr><th>무엇을</th><td>결과에 대한 평가 · 감상 (판단의 언어)</td><td class="fb">관찰 가능한 행동과 그 영향</td></tr>' +
+      '<tr><th>방식</th><td>일방향 · 지나간 일에 머무름</td><td class="fb">양방향 · 앞으로의 개선을 향함</td></tr>' +
+      '<tr><th>남는 것</th><td>무엇을 바꿔야 할지 모른다</td><td class="fb">다음 행동이 분명하다</td></tr></tbody>';
+    cmp.appendChild(tbl);
+    cmp.appendChild(exBox('bad', '코멘트', '보고서가 좀 아쉽네요.'));
+    cmp.appendChild(exBox('good', '피드백', '결론이 끝에 있어 판단이 늦었어요. 요약을 앞에 둘까요?'));
+    cmp.appendChild(tipBox('코멘트는 말로 끝나고, <b>피드백은 변화로 이어집니다.</b>'));
+    p.appendChild(cmp);
+
+    p.appendChild(el('div', 'sech', '6가지 원칙'));
+    PRINCIPLES.forEach(function (pr, i) {
+      var c = el('div', 'card');
+      var h3 = el('h3');
+      h3.appendChild(el('span', 'num', String(i + 1)));
+      h3.appendChild(document.createTextNode(pr.ko));
+      h3.appendChild(el('span', 'tag', pr.en));
+      c.appendChild(h3);
+      c.appendChild(el('p', null, pr.d));
+      if (pr.bad) pr.bad.forEach(function (t) { c.appendChild(exBox('bad', '나쁜 예', t)); });
+      if (pr.badPlain) c.appendChild(exBox('bad', '나쁜 예', pr.badPlain, true));
+      if (pr.good) pr.good.forEach(function (t) { c.appendChild(exBox('good', '좋은 예', t)); });
+      if (pr.tip) c.appendChild(tipBox(pr.tip));
+      p.appendChild(c);
+    });
+  }
+
+  function fbRedFlags(p) {
+    REDFLAGS.forEach(function (r, i) {
+      var c = el('div', 'card rf');
+      c.appendChild(el('div', 'x', '0' + (i + 1)));
+      var b = el('div');
+      b.appendChild(el('h3', null, r.t));
+      b.appendChild(el('p', null, r.d));
+      b.appendChild(el('div', 'alt', '→ ' + r.alt));
+      c.appendChild(b);
+      p.appendChild(c);
+    });
+    p.appendChild(tipBox('<b>자가진단</b> 6가지 중 내가 가장 자주 하는 것 1~2가지를 기억해 두고, 면담 전에 다시 확인하세요.'));
+  }
+
+  function fbTech(p) {
+    p.appendChild(chipRow(TECH, 'tech'));
+    var t = TECH.filter(function (x) { return x.id === fstate.tech; })[0];
+    var c = el('div', 'card');
+    var h3 = el('h3', null, t.ko);
+    h3.appendChild(el('span', 'tag', t.en));
+    c.appendChild(h3);
+    c.appendChild(el('p', null, t.sum));
+    var w = el('div', 'when');
+    w.innerHTML = '이럴 때 · <b></b>';
+    w.querySelector('b').textContent = t.when;
+    c.appendChild(w);
+    p.appendChild(c);
+
+    if (t.steps) {
+      var sc = el('div', 'card');
+      sc.appendChild(stepList(t.steps));
+      if (t.tip) sc.appendChild(tipBox(t.tip));
+      p.appendChild(sc);
+    }
+    if (t.vs) {
+      var vc = el('div', 'card');
+      var vs = el('div', 'vs');
+      var bd = el('div', 'bad'); bd.appendChild(el('div', 'lbl', 'You-Message')); bd.appendChild(el('p', 'say', t.vs.bad)); bd.appendChild(el('div', 'when', t.vs.badNote));
+      var gd = el('div', 'good'); gd.appendChild(el('div', 'lbl', 'I-Message')); gd.appendChild(el('p', 'say', t.vs.good)); gd.appendChild(el('div', 'when', t.vs.goodNote));
+      vs.appendChild(bd); vs.appendChild(gd);
+      vc.appendChild(vs);
+      vc.appendChild(el('div', 'sech', '말하는 순서'));
+      var fl = el('div', 'flow');
+      t.flow.forEach(function (f, i) {
+        if (i) fl.appendChild(el('i', null, '→'));
+        fl.appendChild(el('span', null, f));
+      });
+      vc.appendChild(fl);
+      p.appendChild(vc);
+      var pc = el('div', 'card');
+      pc.appendChild(el('h3', null, '바꿔 말해 보기'));
+      pc.appendChild(el('p', null, '아래 문장을 I-Message로 바꿔 말해 보세요.'));
+      t.practice.forEach(function (s) { pc.appendChild(exBox('bad', 'You-Message', s)); });
+      p.appendChild(pc);
+    }
+  }
+
+  function fbCoach(p) {
+    p.appendChild(chipRow(COACH, 'coach'));
+    var t = COACH.filter(function (x) { return x.id === fstate.coach; })[0];
+    var c = el('div', 'card');
+    c.appendChild(el('h3', null, t.ko));
+    c.appendChild(el('p', null, t.sum));
+    if (t.steps) c.appendChild(stepList(t.steps));
+    p.appendChild(c);
+    if (t.checks) {
+      var cc = el('div', 'card');
+      cc.appendChild(el('h3', null, '면담 후 스스로 점검'));
+      cc.appendChild(stepList(t.checks.map(function (q, i) { return { k: String(i + 1), t: q }; })));
+      cc.appendChild(tipBox('위 상황에서 <b>코칭 4단계</b>나 <b>GROW</b> 질문을 그대로 써 보세요. 예: “이번에 가장 잘했다고 생각하는 부분은 무엇인가요?”'));
+      p.appendChild(cc);
+    }
+    var q = el('div', 'card');
+    q.appendChild(el('h3', null, '꼭 물어볼 5가지 코칭 질문'));
+    q.appendChild(stepList([
+      { k: '1', t: '가장 잘한 점은?' },
+      { k: '2', t: '가장 큰 요인은?' },
+      { k: '3', t: '다시 한다면?' },
+      { k: '4', t: '무엇부터 할까?' },
+      { k: '5', t: '어떤 지원이 필요할까?' }
+    ]));
+    p.appendChild(q);
+  }
+
+  function fbPrep(p) {
+    var sc = el('div', 'card');
+    sc.appendChild(el('h3', null, '면담 전 · FEED 스크립트'));
+    sc.appendChild(el('p', null, '첫마디부터 마무리 질문까지 미리 적어 두세요. 실명 대신 상황으로 적어도 됩니다.'));
+    FEEDF.forEach(function (f, i) {
+      var fld = el('div', 'fld');
+      var lab = document.createElement('label');
+      lab.setAttribute('for', 'feed-' + i);
+      lab.appendChild(el('span', 'k', f.k));
+      lab.appendChild(document.createTextNode(f.t));
+      lab.appendChild(el('small', null, f.h));
+      var ta = document.createElement('textarea');
+      ta.id = 'feed-' + i;
+      ta.placeholder = f.ph;
+      ta.value = fstate.script[i] || '';
+      ta.addEventListener('input', function () {
+        if (ta.value.trim()) fstate.script[i] = ta.value; else delete fstate.script[i];
+        fsave(); autosize(ta, 64);
+      });
+      fld.appendChild(lab); fld.appendChild(ta);
+      sc.appendChild(fld);
+      setTimeout(function () { autosize(ta, 64); }, 0);
+    });
+    sc.appendChild(tipBox('예상되는 반응에는 <b>Sliding Doors</b> 질문으로 이어가세요. “가장 먼저 바꿀 수 있는 행동은 무엇일까요?”'));
+    p.appendChild(sc);
+
+    p.appendChild(el('div', 'sech', '면담 후 · 셀프 체크'));
+    var list = el('ul', 'qlist');
+    CHECKS.forEach(function (ck, i) {
+      var li = el('li', 'q');
+      if (fstate.checks[i]) li.classList.add('done');
+      var main = el('button', 'qmain');
+      main.type = 'button';
+      main.style.paddingBottom = '16px';
+      main.setAttribute('aria-pressed', String(!!fstate.checks[i]));
+      var chk = el('span', 'chk'); chk.innerHTML = CHECK;
+      main.appendChild(chk);
+      var tx = el('span', 'qtext');
+      tx.style.fontSize = '16px';
+      var g = el('span', null, ck.g);
+      g.style.cssText = 'display:block;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4';
+      tx.appendChild(g);
+      tx.appendChild(document.createTextNode(ck.t));
+      main.appendChild(tx);
+      main.addEventListener('click', function () {
+        if (fstate.checks[i]) delete fstate.checks[i]; else fstate.checks[i] = true;
+        li.classList.toggle('done', !!fstate.checks[i]);
+        main.setAttribute('aria-pressed', String(!!fstate.checks[i]));
+        fsave(); renderTabs(); renderHeader();
+      });
+      li.appendChild(main);
+      list.appendChild(li);
+    });
+    p.appendChild(list);
+    p.appendChild(tipBox('<b>관찰자 피드백 순서</b> 잘한 점 1가지 → 바꿔 볼 점 1가지 → 인상적인 한마디'));
+
+    p.appendChild(el('div', 'sech', '한 장 요약'));
+    var sm = el('div', 'card');
+    var g2 = el('div', 'sum');
+    [
+      ['6가지 원칙', '지킬 것', ['목적', '구체성', '적시성', '미래행동', '행동 중심', '양방향 소통']],
+      ['6가지 Red Flag', '피할 것', ['공개적인 장소', '감정적인 태도', '과거 들추기', '억지 칭찬', '일방적 대화', '기대사항 없음']],
+      ['4가지 기법', '쓸 것', ['샌드위치', 'I-Message', 'FEED', 'Sliding Doors']],
+      ['5가지 코칭 질문', '물을 것', ['가장 잘한 점은?', '가장 큰 요인은?', '다시 한다면?', '무엇부터 할까?', '어떤 지원이 필요할까?']]
+    ].forEach(function (b) {
+      var d = el('div');
+      var h4 = el('h4', null, b[0]);
+      h4.appendChild(el('small', null, b[1]));
+      d.appendChild(h4);
+      var ul = el('ul');
+      b[2].forEach(function (x) { ul.appendChild(el('li', null, x)); });
+      d.appendChild(ul);
+      g2.appendChild(d);
+    });
+    sm.appendChild(g2);
+    p.appendChild(sm);
+
+    p.appendChild(el('p', 'closing', '불편한 대화를 미루지 않는 것,\n그것이 팀원의 성장을 믿는다는 신호입니다.'));
+    p.lastChild.style.whiteSpace = 'pre-line';
+
+    p.appendChild(resetBtn('스크립트와 체크 모두 지우기', function () {
+      fstate.checks = {}; fstate.script = {};
+      fsave(); render();
+    }));
+  }
+
+  function renderPanel(dir) {
+    var p = $('panel');
+    p.innerHTML = '';
+    var s = deck()[cur()];
+    p.className = 'panel s' + s.n;
+    if (dir) {
+      p.style.setProperty('--dir', (dir > 0 ? 24 : -24) + 'px');
+      void p.offsetWidth;
+      p.classList.add('enter');
+    }
+    if (!isFb()) { renderCareer(p); return; }
+    hero(p, s);
+    [fbPrinciples, fbRedFlags, fbTech, fbCoach, fbPrep][fstate.stage](p);
+  }
+
+  function renderNav() {
+    var d = deck(), i = cur();
+    var prev = $('prev');
+    prev.disabled = i === 0;
+    $('prevl').textContent = i > 0 ? d[i - 1].tab : '-';
+    if (i < d.length - 1) {
+      $('nexts').textContent = '다음';
+      $('nextl').textContent = d[i + 1].tab;
+    } else {
+      $('nexts').textContent = isFb() ? '마지막 주제' : '마지막 단계';
+      $('nextl').textContent = '처음으로';
+    }
+  }
+
+  function render(dir) {
+    renderHeader(); renderTabs(); renderPanel(dir); renderNav();
+  }
+
+  function go(i) {
+    if (i === cur()) return;
+    var dir = i > cur() ? 1 : -1;
+    if (isFb()) { fstate.stage = i; fsave(); } else { state.stage = i; save(); }
+    render(dir);
+    window.scrollTo(0, 0);
+  }
+
+  function setMode(m) {
+    if (fstate.mode === m) return;
+    fstate.mode = m; fsave();
+    resetArmed = false;
+    render(0);
+    window.scrollTo(0, 0);
+  }
+  $('m-career').addEventListener('click', function () { setMode('career'); });
+  $('m-fb').addEventListener('click', function () { setMode('fb'); });
+
+  $('prev').addEventListener('click', function () { if (cur() > 0) go(cur() - 1); });
+  $('next').addEventListener('click', function () {
+    if (cur() < deck().length - 1) go(cur() + 1); else go(0);
+  });
+
+  var sx = 0, sy = 0, st = 0, tracking = false;
+  document.addEventListener('touchstart', function (e) {
+    if (e.target.closest && e.target.closest('textarea, .chips')) { tracking = false; return; }
+    var t = e.changedTouches[0];
+    sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!tracking) return;
+    tracking = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 600 || Math.abs(dx) < 70 || Math.abs(dy) > 45) return;
+    if (dx < 0 && cur() < deck().length - 1) go(cur() + 1);
+    else if (dx > 0 && cur() > 0) go(cur() - 1);
+  }, { passive: true });
+
+  /* ---------- Backup / restore ---------- */
+  var bkArmed = false, bkTimer = null;
+  function bkMsg(t, err) { var m = $('bk-msg'); m.textContent = t; m.classList.toggle('err', !!err); }
+  function bkCode() { return JSON.stringify({ app: 'ccj', v: 1, career: { done: state.done, notes: state.notes }, fb: { checks: fstate.checks, script: fstate.script } }); }
+  $('bk-copy').addEventListener('click', function () {
+    var ta = $('bk-text');
+    ta.value = bkCode(); autosize(ta, 72);
+    function manual() { ta.focus(); ta.select(); bkMsg('코드를 선택해 두었습니다. 길게 눌러 복사하세요.'); }
+    try {
+      navigator.clipboard.writeText(ta.value).then(function () { bkMsg('백업 코드를 복사했습니다. 옮길 곳에 붙여넣으세요.'); }, manual);
+    } catch (e) { manual(); }
+  });
+  $('bk-restore').addEventListener('click', function () {
+    var o;
+    try { o = JSON.parse($('bk-text').value.trim()); } catch (e) { o = null; }
+    if (!o || o.app !== 'ccj' || typeof o.career !== 'object' || typeof o.fb !== 'object') {
+      bkMsg('백업 코드를 읽을 수 없습니다. 복사한 코드 전체를 그대로 붙여넣어 주세요.', true); return;
+    }
+    if (!bkArmed) {
+      bkArmed = true;
+      $('bk-restore').textContent = '한 번 더 누르면 덮어씁니다';
+      clearTimeout(bkTimer);
+      bkTimer = setTimeout(function () { bkArmed = false; $('bk-restore').textContent = '붙여넣은 코드로 복원'; }, 3500);
+      return;
+    }
+    bkArmed = false; $('bk-restore').textContent = '붙여넣은 코드로 복원';
+    function obj(x) { return x && typeof x === 'object' ? x : {}; }
+    state.done = obj(o.career.done); state.notes = obj(o.career.notes);
+    fstate.checks = obj(o.fb.checks); fstate.script = obj(o.fb.script);
+    openNotes = {};
+    save(); fsave(); render();
+    var d = Object.keys(state.done).length, n = Object.keys(state.notes).length;
+    bkMsg('복원했습니다. 체크 ' + d + '개, 메모 ' + n + '개를 불러왔습니다.');
+  });
+
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
