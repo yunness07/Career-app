@@ -93,7 +93,7 @@
   }
   .inner { max-width: 560px; margin: 0 auto; }
 
-  .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); margin-bottom: 12px; }
+  .mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft); margin-bottom: 12px; }
   .mbtn { border: 0; background: transparent; border-radius: 9px; padding: 8px 6px; font-size: 14px; font-weight: 500; color: var(--muted); min-height: 40px; }
   .mbtn[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 
@@ -328,8 +328,59 @@
   .backup .msg { margin-top: 10px; font-size: 13px; font-weight: 500; color: var(--good); min-height: 1em; }
   .backup .msg.err { color: var(--bad); }
 
+  /* Evaluation */
+  .who { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+  .who input {
+    flex: 1; min-width: 0; font: inherit; font-size: 16px; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  }
+  .who input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .lvl { margin-top: 10px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .rates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .rbtn {
+    border: 1px solid var(--line-strong); background: var(--surface); border-radius: 10px;
+    min-height: 48px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .rbtn b { font-size: 16px; line-height: 1.2; }
+  .rbtn small { font-size: 10.5px; color: var(--muted); line-height: 1.2; }
+  .rbtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on); }
+  .rbtn[aria-pressed="true"] small { color: var(--on); opacity: .85; }
+  .rlab { font-size: 14px; font-weight: 700; margin-top: 14px; }
+  .rlab small { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: 4px; }
+
+  .rcard { display: flex; gap: 12px; }
+  .rcard .rn {
+    flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--accent); color: var(--on);
+    display: grid; place-items: center; font-size: 18px; font-weight: 700;
+  }
+  .rcard .rn.dim { background: var(--soft); color: var(--ink); }
+  .rcard .b { flex: 1; min-width: 0; }
+  .rcard h3 { margin-top: 6px; }
+  .rrow { margin-top: 8px; font-size: 14px; line-height: 1.6; }
+  .rrow b { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--muted); min-width: 40px; }
+
+  .beh-h { display: flex; gap: 10px; align-items: flex-start; }
+  .beh-h .num { width: 30px; height: 30px; font-size: 14px; margin-top: 1px; }
+  .beh-h h3 { display: block; }
+  .beh-h .tag { display: block; margin-top: 2px; }
+
+  .inds { list-style: none; margin: 10px 0 0; padding: 0; }
+  .ind { border-top: 1px solid var(--line); padding: 12px 0; }
+  .ind:first-child { border-top: 0; padding-top: 4px; }
+  .ind .it { font-size: 15.5px; font-weight: 500; line-height: 1.6; }
+  .ind .tg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .tgb {
+    border: 1px solid var(--line-strong); background: transparent; border-radius: 10px;
+    min-height: 40px; font-size: 13.5px; font-weight: 500; padding: 6px;
+  }
+  .tgb.y[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: var(--surface); }
+  .tgb.n[aria-pressed="true"] { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+  .card .memo-l { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .card .memo-l + textarea { margin-top: 6px; min-height: 72px; }
+
   @media (max-width: 359px) {
     .vs, .sum { grid-template-columns: 1fr; }
+    .rbtn small { font-size: 9.5px; }
     .tlabel { font-size: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -344,7 +395,8 @@
   <div class="inner">
     <div class="mode" role="tablist" aria-label="화면 선택">
       <button class="mbtn" id="m-career" type="button" role="tab">커리어 대화</button>
-      <button class="mbtn" id="m-fb" type="button" role="tab">피드백 가이드</button>
+      <button class="mbtn" id="m-fb" type="button" role="tab">불편한 피드백</button>
+      <button class="mbtn" id="m-ev" type="button" role="tab">평가 면담</button>
     </div>
     <div class="top">
       <div>
@@ -362,7 +414,7 @@
   <details class="backup" id="backup">
     <summary>다른 기기로 옮기기 · 백업</summary>
     <div class="bk">
-      <p>체크, 메모, FEED 스크립트는 이 기기에만 저장됩니다. 백업 코드를 복사해서 다른 기기나 새로 설치한 앱의 이 칸에 붙여넣으면 그대로 옮겨집니다.</p>
+      <p>체크, 메모, FEED 스크립트, 평가 면담 메모는 이 기기에만 저장됩니다. 백업 코드를 복사해서 다른 기기나 새로 설치한 앱의 이 칸에 붙여넣으면 그대로 옮겨집니다.</p>
       <textarea id="bk-text" aria-label="백업 코드" placeholder="복원하려면 여기에 백업 코드를 붙여넣으세요" spellcheck="false"></textarea>
       <div class="brow">
         <button class="bb primary" id="bk-copy" type="button">백업 코드 복사</button>
@@ -548,6 +600,134 @@
     { k: 'D', t: '확인', h: '동의와 실행 의지 확인', ph: '예) 이렇게 해 볼 수 있을까요? 어려운 점이 있나요?' }
   ];
 
+  /* ---------------- Evaluation data ---------------- */
+  var EV = [
+    { n: 1, ko: '평가 기준', tab: '평가 기준', en: 'Performance Rating · WHAT + HOW',
+      lead: '단순한 업무 완료가 아니라, 사전에 합의한 기대 대비 성과와 기여를 평가합니다. WHAT(성과)과 HOW(행동)를 함께 봅니다.' },
+    { n: 2, ko: '성과를 만든다', tab: 'DELIVER', en: 'DELIVER', ax: 'deliver',
+      lead: '승리를 향해 달리고, 약속한 성과를 확실히 해냈는지 묻습니다.' },
+    { n: 3, ko: '변화를 주도한다', tab: 'SHAPE', en: 'SHAPE', ax: 'shape',
+      lead: '소비자를 먼저 생각하고, 과감하게 도전했는지 묻습니다.' },
+    { n: 4, ko: '서로 연결한다', tab: 'CONNECT', en: 'CONNECT', ax: 'connect',
+      lead: '모두가 소속감을 느끼게 하고, 배우고 나누고 다시 적용했는지 묻습니다.' },
+    { n: 5, ko: '함께 성장한다', tab: 'DEVELOP', en: 'DEVELOP', ax: 'develop',
+      lead: '진솔하게 대화하고, 배움과 성장을 기꺼이 받아들였는지 묻습니다.' }
+  ];
+
+  var LEVELS = [
+    { id: 'tm', ko: '팀원', en: 'Team Member', d: '“나는 행동 원칙을 몸소 실천하고 행동의 길잡이로 삼으며, 이를 기준으로 나의 성과와 성장을 점검합니다.”' },
+    { id: 'pm', ko: '피플 매니저', en: 'People Manager', d: '“나는 구성원들이 성공할 수 있도록 이끌고, 코칭하고, 성장시킵니다. 스스로 행동 원칙을 보여줌으로써 팀의 롤모델이 됩니다.”' },
+    { id: 'sl', ko: '시니어 리더', en: 'Senior Leader · 직급 35 이상', d: '“나는 담당 사업 영역에서 성과를 내고 팀을 성장시키는 롤모델입니다. 매일 행동 원칙을 솔선수범하며, 자부심을 갖고 이를 생생하게 실현합니다.”' }
+  ];
+
+  var RATINGS = [
+    { n: 5, en: 'Outstanding', ko: '탁월',
+      what: '달성된 결과는 확실히 기대치보다 높은 수준이며, 자신의 역할뿐만 아니라 더 넓게 조직 성과에 기여합니다. 개별 목표 결과는 최대 또는 이와 동등한 수준에 도달합니다. (기대 이하로 평가된 개인 목표 결과는 없어야 함)',
+      how: '지속적으로 탁월한 HEINEKEN 행동을 보여주며 직원의 모범이 됩니다.' },
+    { n: 4, en: 'Exceeds Expectations', ko: '기대 초과',
+      what: '달성된 결과는 자신의 역할뿐 아니라 그 이상으로 기여하며, 기대 이상입니다. 개별 목표 결과는 최대 혹은 목표 달성 또는 이와 동등한 수준의 혼합입니다. (기대 이하로 평가된 개인 목표 결과는 없어야 함)',
+      how: 'HEINEKEN 행동지표에 부합하는 행동을 보여주고 있으며, 그 외에도 강점으로 명확하게 식별되는 몇 가지 모범 행동이 있습니다.' },
+    { n: 3, en: 'Effective', ko: '기대 충족',
+      what: '달성된 결과는 역할 및 비즈니스에 대하여 연초에 합의된 기대치와 대체로 일치합니다. 개별 목표 결과는 목표 달성 수준 또는 동등한 수준입니다. (기대 이상 및/또는 기대 이하로 평가된 개별 목표는 1개 이하)',
+      how: '상당한 격차 없이 일관되게 HEINEKEN 행동을 잘 보여줍니다.' },
+    { n: 2, en: 'Partially Meets Expectations', ko: '일부 충족',
+      what: '달성된 몇 가지 결과는 품질, 일정, 표준 또는 정의된 지표 측면에서 성과 기대치보다 낮거나 일부 부합합니다. 개인 목표 결과는 목표 미달성 또는 이와 동등한 수준입니다.',
+      how: 'HEINEKEN 행동을 일관되지 않게 보여 상당한 개선 기회가 필요해 보입니다.' },
+    { n: 1, en: 'Unsatisfactory', ko: '미흡',
+      what: '달성된 결과는 수용할 수 없는 수준이며 연초에 합의된 성과 기대치(품질, 일정, 표준 또는 정의된 지표)와 분명히 부합하지 않습니다. 개별 목표 결과는 대체로 목표 미달성 또는 동등한 수준보다 낮습니다.',
+      how: '용납할 수 없는/부적절한 행동의 명확한 예시를 보여주고 있으며, 예상대로 HEINEKEN 행동을 보여주지 않습니다.' }
+  ];
+
+  var STAR = [
+    { k: 'S', t: '상황', say: '그때 어떤 상황이었나요?' },
+    { k: 'A', t: '행동', say: '본인은 구체적으로 무엇을 했나요?' },
+    { k: 'R', t: '결과', say: '그 결과 무엇이 달라졌나요?' },
+    { k: '+', t: '다음', say: '다시 한다면 무엇을 다르게 하겠어요?' }
+  ];
+
+  var BEH = {
+    deliver: [
+      { id: 'd1', ko: '승리를 향해 달리고, 성공을 함께 축하한다', en: 'Play to win and celebrate success',
+        def: '우리는 추진력과 열정, 그리고 굳은 의지를 지니고 있습니다. 우리의 목표는 언제나 승리입니다! 서로 응원하고, 함께 즐기며, 우리가 이룬 성공을 축하합니다.',
+        ind: {
+          tm: ['승리를 향한 열정과 긍정적인 에너지, 굳은 의지를 보여준다.', '자신과 팀의 성공을 축하하는 시간을 꼭 갖는다.'],
+          pm: ['목적의식과 헌신으로 뭉친 고성과 팀을 만든다.', '개인과 팀의 성공을 늘 알아주고 인정한다. 성과를 높일 수 있도록 코칭하고 지원한다.'],
+          sl: ['열정적이고 협력적이며 격려하는 리더십으로 팀에 활력과 영감을 불어넣어, 사업 전략을 실현하게 한다.', '개인과 팀, 그리고 사업의 성공을 함께 축하하고, 어려운 순간에도 서로를 지지하는 문화를 만든다.'] },
+        qs: ['올해 가장 자부심을 느낀 성과는 무엇이고, 그때 어떤 마음가짐으로 임했나요?',
+             '어려운 상황에서도 끝까지 밀고 나간 사례가 있나요? 무엇이 원동력이었나요?',
+             '본인이나 팀의 성공을 어떻게 함께 인정하고 축하했나요?'] },
+      { id: 'd2', ko: '약속한 성과를 확실히 해낸다', en: 'Deliver the goods',
+        def: '우리는 각자 결과에 대한 책임과 주인의식을 갖습니다. 군더더기 없이 실용적이고 규율 있는 방식으로 결정하고, 실행합니다. 단순하게, 그리고 빠르고 민첩하게 움직입니다.',
+        ind: {
+          tm: ['가장 큰 가치를 만드는 소수의 핵심 목표에 집중한다.', '어려움을 해결하고 일이 되게 하는 방법을 찾되, 언제나 올바른 방식으로 해낸다.'],
+          pm: ['자신과 구성원의 에너지를 한데 모아, 합의한 우선순위를 꾸준히 실행한다.', '불확실한 시기에도 팀이 동기를 잃지 않고 문제를 해결하도록 자신 있게 이끈다.'],
+          sl: ['투명하고 정직하며 책임감 있는 모습을 보여주고, 팀이 가치를 만들고 탁월함을 추구하는 데 필요한 것을 제공한다.', '불확실한 상황에서도 자신감을 잃지 않고, 필요하면 일을 단순하게 만들며, 비즈니스가 전략적 우선순위에 집중하게 한다.'] },
+        qs: ['올해 가장 큰 가치를 만든 핵심 목표는 무엇이었고, 어떻게 집중했나요?',
+             '일이 막혔을 때 어떻게 풀어서 끝까지 해냈나요? 그 과정에서 원칙은 어떻게 지켰나요?',
+             '더 단순하고 빠르게 결정하거나 실행한 사례가 있나요?'] }
+    ],
+    shape: [
+      { id: 's1', ko: '소비자를 먼저 생각한다', en: 'Think consumers first',
+        def: '우리는 핵심 인사이트와 데이터를 바탕으로 소비자와 고객의 니즈를 이해하는 데서 출발합니다. 경쟁사보다 늘 한발 앞서 있습니다. 창의적이고 혁신적인 자세로 트렌드를 내다보고, 이를 빠르게 현실로 만듭니다. 시도하고, 배우고, 적응합니다.',
+        ind: {
+          tm: ['소비자와 고객에게 가치를 더하는 아이디어를 낸다.', '회사 안팎의 변화를 늘 파악하고, 더 새롭고 나은 방식으로 일할 방법을 끊임없이 찾는다.'],
+          pm: ['의사결정을 할 때 ‘소비자 우선’으로 생각하고, 동료들도 그렇게 하도록 독려한다.', '업계 트렌드와 변화를 꾸준히 파악한다. 팀이 트렌드를 발견하고 실행으로 옮기는 과정에 함께하게 한다.'],
+          sl: ['소비자와 고객 중심의 환경을 만들고, 자원과 프로세스가 그들의 니즈에 맞게 설계되도록 한다.', '업계 트렌드를 앞서 읽고 내·외부 데이터로 선제적으로 대응하며, 당장의 과제와 장기 과제 사이에서 균형을 잡는다.'] },
+        qs: ['소비자나 고객에게 가치를 더하기 위해 낸 아이디어가 있나요? 결과는 어땠나요?',
+             '판단할 때 어떤 데이터나 인사이트를 근거로 삼았나요?',
+             '회사 안팎의 변화나 트렌드를 보고 일하는 방식을 바꾼 경험이 있나요?'] },
+      { id: 's2', ko: '과감하게 도전한다', en: 'Make courageous moves',
+        def: '우리는 기업가처럼 행동합니다. 탐색하고 개척하며, 큰 승부처와 비즈니스에 꼭 필요한 일에 집중합니다. 용기 있게 리스크를 감수하고, 늘 호기심을 품은 채 시장에서 이길 기회를 찾습니다.',
+        ind: {
+          tm: ['새로운 기회에 호기심을 보이고, 그 기회를 최대한 살릴 혁신적인 아이디어를 낸다.', '일하는 방식을 개선할 실질적인 해법을 제시한다.'],
+          pm: ['충분히 따져 본 결정을 내리고, 필요할 때는 어려운 선택도 마다하지 않되, 언제나 정직함을 지킨다.', '자신 있게 문제를 제기하고 변화를 제안하며, 다른 이들이 공감하고 동참하도록 이끈다. 팀원들이 리스크를 감수하고 ‘실패하며 배울’ 수 있는 여지를 준다.'],
+          sl: ['고객, 소비자, 비즈니스의 변화하는 니즈에 단호하게 대응한다. 배움을 위한 실패를 받아들이며 ‘시행착오’의 자세를 솔선수범한다.', '팀원들이 기존 방식에 이의를 제기하도록 장려한다. HEINEKEN의 목적, 가치, 행동 원칙에 어긋나거나 정직성을 해치는 일에는 정면으로 맞선다.'] },
+        qs: ['올해 리스크를 감수하고 시도한 일은 무엇인가요? 그 과정에서 무엇을 배웠나요?',
+             '기존 방식에 문제를 제기하거나 개선안을 낸 사례가 있나요?',
+             '어려운 결정을 내려야 했던 순간에 어떻게 판단했나요?'] }
+    ],
+    connect: [
+      { id: 'c1', ko: '모두가 소속감을 느끼는 문화를 앞장서 만든다', en: 'Champion a culture of belonging',
+        def: '우리는 ‘우리’로 일하는 회사입니다. 누구에게나 안전하고, 서로를 아끼며, 아무도 소외되지 않는 문화를 모두가 함께 만들고 가꿉니다. 진심을 담아 말하고, 꾸밈없는 진정성과 약한 모습까지 드러낼 수 있는 솔직함으로 서로 연결됩니다.',
+        ind: {
+          tm: ['다른 사람의 관점을 적극적으로 구하고 반영한다.', '자신과 동료의 건강, 안전, 웰빙을 최우선으로 생각한다.'],
+          pm: ['팀이 최선의 결정을 내릴 수 있도록 모든 팀원을 참여시킨다.', '저마다 자신을 표현하는 고유한 방식을 반갑게 받아들여, 모두가 함께 이길 수 있게 한다.'],
+          sl: ['팀원들이 서로를 이해하고 서로에게서 배우기 위해 경청하는 문화를 만든다.', '신체적·정서적으로 안전하고, 각자의 개성이 존중받고 빛나는 환경을 만든다.'] },
+        qs: ['다른 사람의 관점을 구해서 결정에 반영한 사례가 있나요?',
+             '동료의 안전이나 웰빙을 위해 한 행동이 있나요?',
+             '팀에서 소외되는 사람이 없도록 어떤 노력을 했나요?'] },
+      { id: 'c2', ko: '배우고, 나누고, 다시 적용한다', en: 'Learn, share and reapply',
+        def: '우리는 경계를 넘어 연결하고 사일로를 허물어, 사내외 네트워크와의 협업을 강화합니다. ‘우리가 만든 게 아니면 안 된다’는 생각에 동의하지 않습니다. 다른 이들의 훌륭한 성과를 적극적으로 찾아 우리 일에 재현하고 적용합니다.',
+        ind: {
+          tm: ['팀 밖의 동료들과 교류하며 서로에게 배우고, 이를 통해 변화를 이끈다.', '처음부터 새로 만들기 전에, 다시 적용할 수 있는 기존 해법부터 적극적으로 찾는다.'],
+          pm: ['팀원들이 서로, 그리고 다른 팀과 함께 일하도록 장려한다.', '팀과 조직 전반에 도움이 될 지식을 들여오고 내보내며, 팀원들도 그렇게 하도록 독려한다.'],
+          sl: ['조직 안에서 협업을 가로막는 장벽을 없앤다. 협업의 토대를 다지고 조직 전체에 기여한다.', '끊임없이 지식을 찾고, 나누고, 상황에 맞게 적용하며, 시스템과 프로세스가 이를 뒷받침하도록 한다.'] },
+        qs: ['다른 팀이나 외부와 협업하며 배운 것을 우리 일에 적용한 사례가 있나요?',
+             '새로 만들기 전에 기존 해법을 찾아 다시 쓴 경험이 있나요?',
+             '본인의 지식이나 노하우를 다른 사람과 나눈 사례는 무엇인가요?'] }
+    ],
+    develop: [
+      { id: 'v1', ko: '진솔하게 대화한다', en: 'Have real conversations',
+        def: '우리는 피드백을 구하고, 귀 기울이고, 건넵니다. 피드백은 서로와 회사를 함께 성장시키는 가장 큰 원동력입니다. 우리는 용기 있고 솔직하게 대화합니다. 다른 관점을 청하고 경청하면서, 건설적으로 자기 생각을 말합니다.',
+        ind: {
+          tm: ['솔직하고 건설적인 피드백을 적극적으로 주고받는다.', '다른 사람의 관점과 니즈를 이해하기 위해 적극적으로 경청하고 질문한다.'],
+          pm: ['팀 안에서 열린 대화와 지속적인 피드백을 이끌고 장려하며, 민감한 주제는 세심한 배려와 공감으로 다룬다.', '다른 사람의 기여를 섣불리 판단하지 않고 공감하며 존중하고, 팀도 그렇게 행동하도록 독려한다.'],
+          sl: ['팀과 조직 안에 지속적이고 건설적인 피드백의 기조를 세운다. 어려운 대화도 주저하지 않고, 우리의 가치에 맞게 풀어 간다.', '존중하며 경청하는 것이 협업의 중심이 되고, 모두가 열린 자세로 솔직하게 논의하는 환경을 만든다.'] },
+        qs: ['올해 받은 피드백 중 가장 도움이 된 것은 무엇이고, 어떻게 반영했나요?',
+             '동료나 상사에게 솔직하지만 건설적인 피드백을 건넨 경험이 있나요?',
+             '의견이 달랐을 때 상대의 관점을 이해하기 위해 어떻게 했나요?'] },
+      { id: 'v2', ko: '배움과 성장을 기꺼이 받아들인다', en: 'Embrace learning and growth',
+        def: '우리는 의식적으로 배우는 사람들입니다. 나 자신과 팀, 그리고 조직의 성장을 위해 배웁니다. 모호함과 변화를 기꺼이 받아들입니다. 호기심을 품고, 익숙함에서 벗어나게 하는 도전을 찾아 나섭니다.',
+        ind: {
+          tm: ['자신의 개발 영역을 파악해 개인 개발 목표를 세우고, 이를 이룰 기회를 최대한 활용한다.', '새로운 도전을 긍정적인 태도와 열정으로 맞이한다.'],
+          pm: ['자신과 팀의 강점과 개선 기회를 체계적으로 파악하고 다룬다.', '성장 마인드셋을 보여주며, 새로운 도전으로 스스로 성장하고 팀원들도 그럴 수 있게 돕는다.'],
+          sl: ['자신의 한계를 이해하고, 그 영향을 줄일 전략을 마련한다. HEINEKEN이 전략적 우선순위를 실현하는 데 필요한 조직 역량을 키운다.', '지속적인 학습과 성장을 솔선수범한다. 팀원들이 한계를 넓혀 성장하도록 기회를 주고 힘을 실어 준다.'] },
+        qs: ['올해 세운 개인 개발 목표는 무엇이었고, 얼마나 이뤘나요?',
+             '익숙하지 않은 새로운 도전을 맡았던 경험이 있나요? 어떻게 대응했나요?',
+             '내년에 더 키우고 싶은 역량은 무엇인가요?'] }
+    ]
+  };
+
   /* ---------------- State ---------------- */
   var KEY = 'ccj-dashboard-v1';
   var FKEY = 'ccj-feedback-v1';
@@ -572,7 +752,7 @@
     if (fraw) {
       var f = JSON.parse(fraw);
       if (f && typeof f === 'object') {
-        if (f.mode === 'career' || f.mode === 'fb') fstate.mode = f.mode;
+        if (f.mode === 'career' || f.mode === 'fb' || f.mode === 'ev') fstate.mode = f.mode;
         if (Number.isInteger(f.stage) && f.stage >= 0 && f.stage < FB.length) fstate.stage = f.stage;
         if (TECH.some(function (t) { return t.id === f.tech; })) fstate.tech = f.tech;
         if (COACH.some(function (t) { return t.id === f.coach; })) fstate.coach = f.coach;
@@ -582,8 +762,27 @@
     }
   } catch (e) {}
 
+  var EKEY = 'ccj-eval-v1';
+  var estate = { stage: 0, level: 'tm', name: '', what: 0, how: 0, ind: {}, memo: {} };
+  function okObj(x) { return x && typeof x === 'object' ? x : {}; }
+  function loadEval(e) {
+    if (!e || typeof e !== 'object') return;
+    if (Number.isInteger(e.stage) && e.stage >= 0 && e.stage < EV.length) estate.stage = e.stage;
+    if (LEVELS.some(function (l) { return l.id === e.level; })) estate.level = e.level;
+    if (typeof e.name === 'string') estate.name = e.name;
+    if (Number.isInteger(e.what) && e.what >= 0 && e.what <= 5) estate.what = e.what;
+    if (Number.isInteger(e.how) && e.how >= 0 && e.how <= 5) estate.how = e.how;
+    estate.ind = okObj(e.ind); estate.memo = okObj(e.memo);
+  }
+  try { var eraw = localStorage.getItem(EKEY); if (eraw) loadEval(JSON.parse(eraw)); } catch (e) {}
+  try {
+    var mraw = localStorage.getItem(FKEY);
+    if (mraw && JSON.parse(mraw).mode === 'ev') fstate.mode = 'ev';
+  } catch (e) {}
+
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function fsave() { try { localStorage.setItem(FKEY, JSON.stringify(fstate)); } catch (e) {} }
+  function esave() { try { localStorage.setItem(EKEY, JSON.stringify(estate)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -592,8 +791,22 @@
     return e;
   }
   function isFb() { return fstate.mode === 'fb'; }
-  function deck() { return isFb() ? FB : STAGES; }
-  function cur() { return isFb() ? fstate.stage : state.stage; }
+  function isEv() { return fstate.mode === 'ev'; }
+  function deck() { return isEv() ? EV : isFb() ? FB : STAGES; }
+  function cur() { return isEv() ? estate.stage : isFb() ? fstate.stage : state.stage; }
+
+  function axCount(ax) {
+    var d = 0, t = 0;
+    BEH[ax].forEach(function (b) {
+      b.ind[estate.level].forEach(function (_, i) { t++; if (estate.ind[b.id + '-' + estate.level + '-' + i] === 'y') d++; });
+    });
+    return { d: d, t: t };
+  }
+  function evCount() {
+    var d = 0, t = 0;
+    Object.keys(BEH).forEach(function (ax) { var c = axCount(ax); d += c.d; t += c.t; });
+    return { d: d, t: t };
+  }
 
   var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -611,8 +824,17 @@
   function renderHeader() {
     $('m-career').setAttribute('aria-selected', String(!isFb()));
     $('m-fb').setAttribute('aria-selected', String(isFb()));
-    if (isFb()) {
-      $('ttl').textContent = '불편한 피드백 가이드';
+    $('m-ev').setAttribute('aria-selected', String(isEv()));
+    if (isEv()) {
+      var ec = evCount();
+      var lv = LEVELS.filter(function (l) { return l.id === estate.level; })[0];
+      $('ttl').textContent = '평가 면담 가이드';
+      $('sub').textContent = (estate.name.trim() ? estate.name.trim() + ' · ' : '') + lv.ko + ' 행동 지표';
+      $('done').textContent = ec.d;
+      $('total').textContent = ec.t;
+      $('progl').textContent = '행동 확인';
+    } else if (isFb()) {
+      $('ttl').textContent = '불편한 피드백';
       $('sub').textContent = '1:1 면담 · 코칭 참고';
       $('done').textContent = checkCount();
       $('total').textContent = CHECKS.length;
@@ -631,15 +853,16 @@
   function renderTabs() {
     var tabs = $('tabs');
     tabs.innerHTML = '';
-    tabs.setAttribute('aria-label', isFb() ? '가이드 주제' : '대화 단계');
+    tabs.setAttribute('aria-label', isEv() ? '평가 항목' : isFb() ? '가이드 주제' : '대화 단계');
     deck().forEach(function (s, i) {
       var b = el('button', 'tab s' + s.n);
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(i === cur()));
-      b.setAttribute('aria-label', (isFb() ? '' : s.n + '단계 ') + s.ko);
+      b.setAttribute('aria-label', (isEv() && s.ax ? s.en + ' ' : '') + (isFb() || isEv() ? '' : s.n + '단계 ') + s.ko);
       var frac;
-      if (isFb()) frac = i === 4 ? checkCount() / CHECKS.length : 0;
+      if (isEv()) { if (s.ax) { var ac = axCount(s.ax); frac = ac.t ? ac.d / ac.t : 0; } else frac = (estate.what && estate.how) ? 1 : (estate.what || estate.how) ? .5 : 0; }
+      else if (isFb()) frac = i === 4 ? checkCount() / CHECKS.length : 0;
       else { var c = stageCount(i); frac = c.t ? c.d / c.t : 0; }
       var bar = el('span', 'tbar');
       var fill = document.createElement('i');
@@ -766,9 +989,11 @@
       var li = el('li', 'step');
       li.appendChild(el('div', 'k' + (st.alt ? ' alt' : ''), st.k));
       var b = el('div', 'b');
-      var t = el('div', 't', st.t);
-      if (st.s) t.appendChild(el('small', null, st.s));
-      b.appendChild(t);
+      if (st.t) {
+        var t = el('div', 't', st.t);
+        if (st.s) t.appendChild(el('small', null, st.s));
+        b.appendChild(t);
+      }
       if (st.d) b.appendChild(el('div', 'd', st.d));
       if (st.say) b.appendChild(el('div', 'say', st.say));
       li.appendChild(b);
@@ -1007,9 +1232,176 @@
       void p.offsetWidth;
       p.classList.add('enter');
     }
+    if (isEv()) { hero(p, s); if (s.ax) evAxis(p, s); else evBasis(p); return; }
     if (!isFb()) { renderCareer(p); return; }
     hero(p, s);
     [fbPrinciples, fbRedFlags, fbTech, fbCoach, fbPrep][fstate.stage](p);
+  }
+
+  /* ---------- Evaluation panels ---------- */
+  function levelChips() {
+    var row = el('div', 'chips');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', '면담 대상 레벨');
+    LEVELS.forEach(function (l) {
+      var c = el('button', 'chip', l.ko);
+      c.type = 'button';
+      c.setAttribute('aria-pressed', String(estate.level === l.id));
+      c.addEventListener('click', function () {
+        if (estate.level === l.id) return;
+        estate.level = l.id; esave(); renderHeader(); renderTabs(); renderPanel(0);
+      });
+      row.appendChild(c);
+    });
+    return row;
+  }
+
+  function ratePicker(key, label, sub) {
+    var wrap = el('div');
+    var lab = el('div', 'rlab', label);
+    lab.appendChild(el('small', null, sub));
+    wrap.appendChild(lab);
+    var row = el('div', 'rates');
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      var r = RATINGS.filter(function (x) { return x.n === n; })[0];
+      var b = el('button', 'rbtn');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(estate[key] === n));
+      b.setAttribute('aria-label', label + ' ' + n + ' ' + r.en);
+      b.appendChild(el('b', null, String(n)));
+      b.appendChild(el('small', null, r.ko));
+      b.addEventListener('click', function () {
+        estate[key] = estate[key] === n ? 0 : n;
+        esave(); renderTabs(); renderPanel(0);
+      });
+      row.appendChild(b);
+    });
+    wrap.appendChild(row);
+    return wrap;
+  }
+
+  function evBasis(p) {
+    var who = el('div', 'card');
+    who.appendChild(el('h3', null, '면담 대상'));
+    var w = el('div', 'who');
+    var inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = '이름 또는 이니셜 (선택)';
+    inp.setAttribute('aria-label', '면담 대상 이름');
+    inp.value = estate.name;
+    inp.addEventListener('input', function () { estate.name = inp.value; esave(); renderHeader(); });
+    w.appendChild(inp);
+    who.appendChild(w);
+    who.appendChild(levelChips());
+    var lv = LEVELS.filter(function (l) { return l.id === estate.level; })[0];
+    var ld = el('div', 'lvl', lv.en + ' · ' + lv.d);
+    who.appendChild(ld);
+    who.appendChild(tipBox('레벨에 따라 DELIVER · SHAPE · CONNECT · DEVELOP 탭의 <b>행동 지표</b>가 바뀝니다.'));
+    p.appendChild(who);
+
+    var pr = el('div', 'card');
+    pr.appendChild(el('h3', null, '성과평가의 핵심은 ‘기대 수준’'));
+    pr.appendChild(stepList([
+      { k: '1', t: '목표 설정', d: '평가의 공정성은 명확한 목표 설정(행동에 대한 기대치 포함)에서 시작됩니다.' },
+      { k: '2', t: '성과 판단', d: '기본 역할 수행은 평가의 출발점입니다. 합의한 목표를 기대한 수준으로 달성하면 Effective(기대 충족 = GOOD), 기대를 넘어 더 큰 조직 성과와 기여를 만들면 Exceeds / Outstanding입니다.' },
+      { k: '3', t: '평가 원칙', d: 'WHAT(성과)과 HOW(행동)를 함께 보고, 공통 가이드에 따라 근거 중심으로 판단합니다.' }
+    ]));
+    pr.appendChild(tipBox('완벽한 평가는 없지만, <b>명확한 기대 수준과 일관된 판단</b>은 공정성을 높입니다.'));
+    p.appendChild(pr);
+
+    p.appendChild(el('div', 'sech', '평가 척도 · WHAT과 HOW'));
+    RATINGS.forEach(function (r) {
+      var c = el('div', 'card rcard');
+      c.appendChild(el('div', 'rn' + (r.n === 3 ? '' : ' dim'), String(r.n)));
+      var b = el('div', 'b');
+      var h3 = el('h3', null, r.en);
+      h3.appendChild(el('span', 'tag', r.ko));
+      b.appendChild(h3);
+      var rw = el('div', 'rrow'); rw.appendChild(el('b', null, 'WHAT')); rw.appendChild(document.createTextNode(' ' + r.what));
+      var rh = el('div', 'rrow'); rh.appendChild(el('b', null, 'HOW')); rh.appendChild(document.createTextNode(' ' + r.how));
+      b.appendChild(rw); b.appendChild(rh);
+      c.appendChild(b);
+      p.appendChild(c);
+    });
+
+    p.appendChild(el('div', 'sech', '근거를 묻는 꼬리 질문'));
+    var sc = el('div', 'card');
+    sc.appendChild(el('p', null, '행동 탭의 질문에 답하면, 아래 질문으로 구체적인 사례를 끝까지 확인하세요.'));
+    sc.appendChild(stepList(STAR));
+    p.appendChild(sc);
+
+    p.appendChild(el('div', 'sech', '잠정 평가 메모'));
+    var rc = el('div', 'card');
+    rc.appendChild(ratePicker('what', 'WHAT', '개인 목표 달성'));
+    rc.appendChild(ratePicker('how', 'HOW', 'HEINEKEN 행동'));
+    rc.appendChild(tipBox('<b>Matrix 활용</b> 예: 행동(HOW)이 3 Effective이고 목표 달성도(WHAT)가 4 Exceeds라면 최종 평가는 3 Effective를 줄 수 있습니다. 단, Matrix는 객관화를 돕는 참고 자료이고 최종 결정은 직무 가치와 수준, HOW와 WHAT의 중요도와 가중치에 따라 조정할 수 있습니다.'));
+    p.appendChild(rc);
+
+    p.appendChild(resetBtn('다음 면담 준비 · 평가 메모 모두 지우기', function () {
+      estate.name = ''; estate.what = 0; estate.how = 0; estate.ind = {}; estate.memo = {};
+      esave(); render();
+    }));
+  }
+
+  function evAxis(p, s) {
+    p.appendChild(levelChips());
+    var lv = LEVELS.filter(function (l) { return l.id === estate.level; })[0];
+    BEH[s.ax].forEach(function (b, bi) {
+      var c = el('div', 'card');
+      var hh = el('div', 'beh-h');
+      hh.appendChild(el('span', 'num', '0' + (bi + 1)));
+      var ht = el('div');
+      ht.appendChild(el('h3', null, b.ko));
+      ht.appendChild(el('span', 'tag', b.en));
+      hh.appendChild(ht);
+      c.appendChild(hh);
+      c.appendChild(el('p', null, b.def));
+
+      c.appendChild(el('div', 'sech', '행동 지표 · ' + lv.ko));
+      var ul = el('ul', 'inds');
+      b.ind[estate.level].forEach(function (txt, i) {
+        var key = b.id + '-' + estate.level + '-' + i;
+        var li = el('li', 'ind');
+        li.appendChild(el('div', 'it', txt));
+        var tg = el('div', 'tg');
+        [['y', '보여줌'], ['n', '개선 필요']].forEach(function (o) {
+          var bt = el('button', 'tgb ' + o[0], o[1]);
+          bt.type = 'button';
+          bt.setAttribute('aria-pressed', String(estate.ind[key] === o[0]));
+          bt.addEventListener('click', function () {
+            if (estate.ind[key] === o[0]) delete estate.ind[key]; else estate.ind[key] = o[0];
+            esave();
+            Array.prototype.forEach.call(tg.children, function (x, xi) {
+              x.setAttribute('aria-pressed', String(estate.ind[key] === (xi ? 'n' : 'y')));
+            });
+            renderHeader(); renderTabs();
+          });
+          tg.appendChild(bt);
+        });
+        li.appendChild(tg);
+        ul.appendChild(li);
+      });
+      c.appendChild(ul);
+
+      c.appendChild(el('div', 'sech', '이렇게 물어보세요'));
+      c.appendChild(stepList(b.qs.map(function (q, i) { return { k: String(i + 1), t: '', say: q }; })));
+
+      var ml = el('label', 'memo-l', '사례 메모');
+      ml.setAttribute('for', 'memo-' + b.id);
+      c.appendChild(ml);
+      var ta = document.createElement('textarea');
+      ta.id = 'memo-' + b.id;
+      ta.placeholder = '상황 · 행동 · 결과를 짧게 적어두세요';
+      ta.value = estate.memo[b.id] || '';
+      ta.addEventListener('input', function () {
+        if (ta.value.trim()) estate.memo[b.id] = ta.value; else delete estate.memo[b.id];
+        esave(); autosize(ta, 72);
+      });
+      c.appendChild(ta);
+      setTimeout(function () { autosize(ta, 72); }, 0);
+      p.appendChild(c);
+    });
+    p.appendChild(tipBox('<b>꼬리 질문</b> 그때 어떤 상황이었나요? → 본인은 무엇을 했나요? → 결과는 어떻게 달라졌나요?'));
   }
 
   function renderNav() {
@@ -1021,7 +1413,7 @@
       $('nexts').textContent = '다음';
       $('nextl').textContent = d[i + 1].tab;
     } else {
-      $('nexts').textContent = isFb() ? '마지막 주제' : '마지막 단계';
+      $('nexts').textContent = isEv() ? '마지막 항목' : isFb() ? '마지막 주제' : '마지막 단계';
       $('nextl').textContent = '처음으로';
     }
   }
@@ -1033,7 +1425,7 @@
   function go(i) {
     if (i === cur()) return;
     var dir = i > cur() ? 1 : -1;
-    if (isFb()) { fstate.stage = i; fsave(); } else { state.stage = i; save(); }
+    if (isEv()) { estate.stage = i; esave(); } else if (isFb()) { fstate.stage = i; fsave(); } else { state.stage = i; save(); }
     render(dir);
     window.scrollTo(0, 0);
   }
@@ -1047,6 +1439,7 @@
   }
   $('m-career').addEventListener('click', function () { setMode('career'); });
   $('m-fb').addEventListener('click', function () { setMode('fb'); });
+  $('m-ev').addEventListener('click', function () { setMode('ev'); });
 
   $('prev').addEventListener('click', function () { if (cur() > 0) go(cur() - 1); });
   $('next').addEventListener('click', function () {
@@ -1055,7 +1448,7 @@
 
   var sx = 0, sy = 0, st = 0, tracking = false;
   document.addEventListener('touchstart', function (e) {
-    if (e.target.closest && e.target.closest('textarea, .chips')) { tracking = false; return; }
+    if (e.target.closest && e.target.closest('textarea, input, .chips')) { tracking = false; return; }
     var t = e.changedTouches[0];
     sx = t.clientX; sy = t.clientY; st = Date.now(); tracking = true;
   }, { passive: true });
@@ -1072,7 +1465,7 @@
   /* ---------- Backup / restore ---------- */
   var bkArmed = false, bkTimer = null;
   function bkMsg(t, err) { var m = $('bk-msg'); m.textContent = t; m.classList.toggle('err', !!err); }
-  function bkCode() { return JSON.stringify({ app: 'ccj', v: 1, career: { done: state.done, notes: state.notes }, fb: { checks: fstate.checks, script: fstate.script } }); }
+  function bkCode() { return JSON.stringify({ app: 'ccj', v: 1, career: { done: state.done, notes: state.notes }, fb: { checks: fstate.checks, script: fstate.script }, ev: estate }); }
   $('bk-copy').addEventListener('click', function () {
     var ta = $('bk-text');
     ta.value = bkCode(); autosize(ta, 72);
@@ -1098,6 +1491,7 @@
     function obj(x) { return x && typeof x === 'object' ? x : {}; }
     state.done = obj(o.career.done); state.notes = obj(o.career.notes);
     fstate.checks = obj(o.fb.checks); fstate.script = obj(o.fb.script);
+    if (o.ev && typeof o.ev === 'object') { estate = { stage: estate.stage, level: 'tm', name: '', what: 0, how: 0, ind: {}, memo: {} }; loadEval(o.ev); esave(); }
     openNotes = {};
     save(); fsave(); render();
     var d = Object.keys(state.done).length, n = Object.keys(state.notes).length;

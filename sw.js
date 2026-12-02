@@ -1,5 +1,5 @@
 /* 커리어 대화 프레임워크 - offline service worker */
-var VERSION = 'ccj-v1';
+var VERSION = 'ccj-v2';
 var CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
